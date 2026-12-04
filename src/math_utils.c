@@ -4,13 +4,7 @@
 #include "../include/math_utils.h"
 #define EPSILON 0.00001
 
-/**
- * A simple function that solve this form
- * X1 + X2 >= 4
- * by assume the inquailty is X1 + X2 = 4
- * then X1 equal Zero so the point equal (0, (4/X2 coefficient))
- * and the same thing with X2
- */
+
 double calcCorner(double coefficient, double RHS)
 {
     if (coefficient == 0)

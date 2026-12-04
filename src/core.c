@@ -4,9 +4,9 @@
 #include "../include/math_utils.h"
 #include "../include/core.h"
 
-double LP(Constraint2 *cons, double X1Z, double X2Z, int length)
+double LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
 {
-    double max = 0;
+    double result = 0;
     int first = 0;
     for (int i = 0; i < length; i++)
     {
@@ -25,13 +25,25 @@ double LP(Constraint2 *cons, double X1Z, double X2Z, int length)
 
             double Z = X1Z * x1 + X2Z * x2;
 
-            if (!first || Z > max)
+            // Min or Max
+            if (min)
             {
-                first = 1;
-                max = Z;
+                if (!first || Z < result)
+                {
+                    first = 1;
+                    result = Z;
+                }
+            }
+            else
+            {
+                if (!first || Z > result)
+                {
+                    first = 1;
+                    result = Z;
+                }
             }
         }
     }
 
-    return max;
+    return result;
 }

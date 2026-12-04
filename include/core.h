@@ -2,6 +2,16 @@
 #define CORE_H
 #include "types.h"
 
-double LP(Constraint2 *cons, double X1Z, double X2Z, int length);
+/**
+ * @brief A function to calculate the optimal solution of 2 variables in Linear programming (LP)
+ * 
+ * @param cons the constraints of 2 variables
+ * @param X1Z the coefficent of X1 in Optimization Function
+ * @param X2Z the coefficent of X2 in Optimization Function
+ * @param min if 0 it will calculate the maximum else it will calculate the minimum
+ * 
+ * @return the result
+ */
+double LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min);
 
 #endif
