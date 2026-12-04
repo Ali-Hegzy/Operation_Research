@@ -1,14 +1,10 @@
 #ifndef MATH_UTILS
 #define MATH_UTILS
+#include "types.h"
 
-typedef struct Constraint
-{
-    double a, b, c;
-} Constraint;
-
-double* solve2LinEqu(double x1_1, double x2_1, double co_1, double x1_2, double x2_2, double co_2);
+int solve2LinEqu(double a1, double b1, double c1, double a2, double b2, double c2, double *x1, double *x2);
 
 double calcCorner(double coefficient, double RHS);
 
-int isFeasible(double x1, double x2, Constraint *cons, int n);
+int isFeasible(double x1, double x2, Constraint2 *cons, int n);
 #endif

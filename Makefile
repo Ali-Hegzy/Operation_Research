@@ -1,2 +1,8 @@
 make : main.c
-	gcc -Wall -Wextra -pedantic main.c src/math_utils.c -o main -lm
+	gcc -Wall -Wextra -fsanitize=address,undefined -g -pedantic main.c src/math_utils.c src/core.c -o main -lm
+
+debug : main.c
+	gdb ./main
+
+valgrind: main.c	
+	valgrind --leak-check=full ./main

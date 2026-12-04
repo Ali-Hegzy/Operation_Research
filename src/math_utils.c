@@ -19,65 +19,53 @@ double calcCorner(double coefficient, double RHS)
     return RHS / coefficient;
 }
 
-double *solve2LinEqu(double x1_1, double x2_1, double co_1, double x1_2, double x2_2, double co_2)
+int solve2LinEqu(double a1, double b1, double c1, double a2, double b2, double c2, double *x1, double *x2)
 {
     // Edge cases
-    double det = x1_1 * x2_2 - x2_1 * x1_2;
+    double det = a1 * b2 - b1 * a2;
     if (fabs(det) < EPSILON)
     {
-        return NULL;
+        return 0;
     }
 
-    double *result = malloc(2 * sizeof(double));
-    if (result == NULL)
+    if (a2 == 0)
     {
-        return NULL;
+        *x2 = c2 / b2;
+        *x1 = (c1 - (b1 * *x2)) / a1;
+
+        return 1;
     }
 
-    if (x1_2 == 0)
+    if (a1 == 0)
     {
-        double x2 = co_2 / x2_2;
-        double x1 = (co_1 - (x2_1 * x2)) / x1_1;
+        *x2 = c1 / b1;
+        *x1 = (c2 - (b2 * *x2)) / a2;
 
-        result[0] = x1;
-        result[1] = x2;
-
-        return result;
-    }
-
-    if (x1_1 == 0)
-    {
-        double x2 = co_1 / x2_1;
-        double x1 = (co_2 - (x2_2 * x2)) / x1_2;
-
-        result[0] = x1;
-        result[1] = x2;
-
-        return result;
+        return 1;
     }
 
     // Edit the second equ
-    double editor = x1_1 / x1_2;
-    x1_2 *= editor;
-    x2_2 *= editor;
-    co_2 *= editor;
+    double editor = a1 / a2;
+    a2 *= editor;
+    b2 *= editor;
+    c2 *= editor;
 
     // Subtract the two equations
-    double tx1 = x1_1 - x1_2;
-    double tx2 = x2_1 - x2_2;
-    double tco = co_1 - co_2;
+    double tx1 = a1 - a2;
+    double tx2 = b1 - b2;
+    double tco = c1 - c2;
 
     // Find the final values
     tx2 = tco / tx2;
-    tx1 = (co_1 - (x2_1 * tx2)) / x1_1;
+    tx1 = (c1 - (b1 * tx2)) / a1;
 
-    result[0] = tx1;
-    result[1] = tx2;
+    *x1 = tx1;
+    *x2 = tx2;
 
-    return result;
+    return 1;
 }
 
-int isFeasible(double x1, double x2, Constraint *cons, int n)
+int isFeasible(double x1, double x2, Constraint2 *cons, int n)
 {
     for (int i = 0; i < n; i++)
     {
