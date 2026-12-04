@@ -4,10 +4,11 @@
 #include "../include/math_utils.h"
 #include "../include/core.h"
 
-double LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
+LPResult LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
 {
-    double result = 0;
-    int first = 0;
+    double value = 0;
+    int found = 0;
+    double rx1, rx2;
     for (int i = 0; i < length; i++)
     {
         for (int j = i + 1; j < length; j++)
@@ -28,22 +29,42 @@ double LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
             // Min or Max
             if (min)
             {
-                if (!first || Z < result)
+                if (!found || Z < value)
                 {
-                    first = 1;
-                    result = Z;
+                    found = 1;
+                    value = Z;
+                    rx1 = x1;
+                    rx2 = x2;
                 }
             }
             else
             {
-                if (!first || Z > result)
+                if (!found || Z > value)
                 {
-                    first = 1;
-                    result = Z;
+                    found = 1;
+                    value = Z;
+                    rx1 = x1;
+                    rx2 = x2;
                 }
             }
         }
     }
 
-    return result;
+    LPResult finalRes;
+
+    finalRes.status = LP_OPTIMAL;
+    if (found == 0)
+    {
+        finalRes.status = LP_INFEASIBLE;
+    }
+    else if (0) // UNBOUNDED does not working
+    {
+        finalRes.status = LP_UNBOUNDED;
+    }
+
+    finalRes.value = value;
+    finalRes.x1 = rx1;
+    finalRes.x2 = rx2;
+
+    return finalRes;
 }
