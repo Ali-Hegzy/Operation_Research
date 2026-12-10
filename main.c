@@ -6,18 +6,16 @@
 
 int main()
 {
-    Constraint2 cons[4] = {
-        {1, 1, 200},
-        {2700, 3600, 648000},
+    Constraint2 cons[3] = {
+        {-1, 1, -1},
         {-1, 0, 0},
         {0, -1, 0},
     };
 
-    double X1Z = 525;
-    double X2Z = 675;
+    OFCs2 OFCs = {3, 2};
     int length = sizeof(cons) / sizeof(Constraint2);
 
-    LPResult result = LP(cons, X1Z, X2Z, length, 0);
+    LPResult result = LP(cons, OFCs, length, 0);
 
     if (result.status == LP_OPTIMAL)
     {

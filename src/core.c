@@ -4,7 +4,7 @@
 #include "../include/math_utils.h"
 #include "../include/core.h"
 
-LPResult LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
+LPResult LP(Constraint2 *cons, OFCs2 OFCs, int length, int min)
 {
     double value = 0;
     int found = 0;
@@ -24,7 +24,7 @@ LPResult LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
                 continue; // Out of area
             }
 
-            double Z = X1Z * x1 + X2Z * x2;
+            double Z = OFCs.X1Z * x1 + OFCs.X2Z * x2;
 
             // Min or Max
             if (min)
@@ -57,7 +57,7 @@ LPResult LP(Constraint2 *cons, double X1Z, double X2Z, int length, int min)
     {
         finalRes.status = LP_INFEASIBLE;
     }
-    else if (0) // UNBOUNDED does not working
+    else if (isUnbounded(cons, OFCs, length))
     {
         finalRes.status = LP_UNBOUNDED;
     }

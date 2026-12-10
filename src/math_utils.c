@@ -2,8 +2,8 @@
 #include <math.h>
 #include <stdlib.h>
 #include "../include/math_utils.h"
-#define EPSILON 0.00001
-
+#include "../include/types.h"
+#define EPSILON 1e-9
 
 double calcCorner(double coefficient, double RHS)
 {
@@ -67,4 +67,33 @@ int isFeasible(double x1, double x2, Constraint2 *cons, int n)
             return 0;
     }
     return 1;
+}
+
+int isUnbounded(const Constraint2 *cons, OFCs2 OFCs, int length)
+{
+    for (int i = 0; i < length; i++)
+    {
+        for (int s = -1; s <= 1; s += 2)
+        {
+            double d1 = s * cons[i].b;
+            double d2 = -s * cons[i].a;
+
+            if (fabs(d1) < EPSILON && fabs(d2) < EPSILON)
+                continue;
+
+            int stays = 1;
+            for (int j = 0; j < length; j++)
+            {
+                if (cons[j].a * d1 + cons[j].b * d2 > EPSILON)
+                {
+                    stays = 0;
+                    break;
+                }
+            }
+
+            if (stays && OFCs.X1Z * d1 + OFCs.X2Z * d2 > EPSILON)
+                return 1;
+        }
+    }
+    return 0;
 }
