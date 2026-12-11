@@ -5,14 +5,6 @@
 #include "../include/types.h"
 #define EPSILON 1e-9
 
-double calcCorner(double coefficient, double RHS)
-{
-    if (coefficient == 0)
-        return 0;
-
-    return RHS / coefficient;
-}
-
 int solve2LinEqu(double a1, double b1, double c1, double a2, double b2, double c2, double *x1, double *x2)
 {
     // Edge cases
