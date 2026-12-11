@@ -2,12 +2,18 @@ CC      = gcc
 CFLAGS  = -Wall -Wextra -pedantic -g
 LDLIBS  = -lm
 
-SRC = main.c src/math_utils.c src/core.c
-OBJ = $(SRC:.c=.o)
-HDR = $(wildcard include/*.h)
+LIB_SRC = src/math_utils.c src/core.c
+LIB_OBJ = $(LIB_SRC:.c=.o)
+HDR     = $(wildcard include/*.h)
 
-main: $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) -o $@ $(LDLIBS)
+main: main.o $(LIB_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+test_lp: tests/test_lp.o $(LIB_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+test: test_lp
+	./test_lp
 
 %.o: %.c $(HDR)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -22,6 +28,6 @@ valgrind: main
 	valgrind --leak-check=full ./main
 
 clean:
-	rm -f $(OBJ) main
+	rm -f main.o tests/*.o $(LIB_OBJ) main test_lp
 
-.PHONY: asan debug valgrind clean
+.PHONY: test asan debug valgrind clean
