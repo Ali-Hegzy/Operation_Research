@@ -13,7 +13,7 @@ int solve2LinEqu(double a1, double b1, double c1, double a2, double b2, double c
  */
 double calcCorner(double coefficient, double RHS);
 
-int isFeasible(double x1, double x2, Constraint2 *cons, int n);
+int isFeasible(double x1, double x2, const Constraint2 *cons, int n);
 
 int isUnbounded(const Constraint2 *cons, OFCs2 OFCs, int length);
 #endif

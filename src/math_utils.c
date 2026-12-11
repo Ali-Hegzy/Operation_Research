@@ -59,7 +59,7 @@ int solve2LinEqu(double a1, double b1, double c1, double a2, double b2, double c
     return 1;
 }
 
-int isFeasible(double x1, double x2, Constraint2 *cons, int n)
+int isFeasible(double x1, double x2, const Constraint2 *cons, int n)
 {
     for (int i = 0; i < n; i++)
     {

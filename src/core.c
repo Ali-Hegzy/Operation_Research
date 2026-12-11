@@ -4,11 +4,17 @@
 #include "../include/math_utils.h"
 #include "../include/core.h"
 
-LPResult LP(Constraint2 *cons, OFCs2 OFCs, int length, int min)
+LPResult LP(const Constraint2 *cons, OFCs2 OFCs, int length, int min)
 {
     double value = 0;
     int found = 0;
-    double rx1, rx2;
+    double rx1 = 0, rx2 = 0;
+    if (min)
+    {
+        OFCs.X1Z = -OFCs.X1Z;
+        OFCs.X2Z = -OFCs.X2Z;
+    }
+
     for (int i = 0; i < length; i++)
     {
         for (int j = i + 1; j < length; j++)
@@ -26,26 +32,12 @@ LPResult LP(Constraint2 *cons, OFCs2 OFCs, int length, int min)
 
             double Z = OFCs.X1Z * x1 + OFCs.X2Z * x2;
 
-            // Min or Max
-            if (min)
+            if (!found || Z > value)
             {
-                if (!found || Z < value)
-                {
-                    found = 1;
-                    value = Z;
-                    rx1 = x1;
-                    rx2 = x2;
-                }
-            }
-            else
-            {
-                if (!found || Z > value)
-                {
-                    found = 1;
-                    value = Z;
-                    rx1 = x1;
-                    rx2 = x2;
-                }
+                found = 1;
+                value = Z;
+                rx1 = x1;
+                rx2 = x2;
             }
         }
     }
@@ -62,7 +54,7 @@ LPResult LP(Constraint2 *cons, OFCs2 OFCs, int length, int min)
         finalRes.status = LP_UNBOUNDED;
     }
 
-    finalRes.value = value;
+    finalRes.value = min ? -value : value;
     finalRes.x1 = rx1;
     finalRes.x2 = rx2;
 

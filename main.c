@@ -6,13 +6,16 @@
 
 int main()
 {
-    Constraint2 cons[3] = {
-        {-1, 1, -1},
+    Constraint2 cons[6] = {
+        {3, 2, 18},
+        {-1, -1, -5},
+        {1, 0, 4},
+        {0, 1, 7},
         {-1, 0, 0},
         {0, -1, 0},
     };
 
-    OFCs2 OFCs = {3, 2};
+    OFCs2 OFCs = {3, 6};
     int length = sizeof(cons) / sizeof(Constraint2);
 
     LPResult result = LP(cons, OFCs, length, 0);
