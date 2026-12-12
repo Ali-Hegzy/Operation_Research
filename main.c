@@ -4,8 +4,11 @@
 #include "include/core.h"
 #include "include/math_utils.h"
 
-int main()
+int main(int argc, char *argv[])
 {
+    (void)argc;
+    (void)argv; 
+
     Constraint2 cons[6] = {
         {3, 2, 18},
         {-1, -1, -5},

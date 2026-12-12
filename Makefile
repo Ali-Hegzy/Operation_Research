@@ -1,8 +1,8 @@
 CC      = gcc
-CFLAGS  = -Wall -Wextra -pedantic -g
-LDLIBS  = -lm
+CFLAGS  = -Wall -Wextra -pedantic -g $(shell sdl2-config --cflags)
+LDLIBS  = -lm $(shell sdl2-config --libs)
 
-LIB_SRC = src/math_utils.c src/core.c
+LIB_SRC = src/math_utils.c src/core.c src/gui.c
 LIB_OBJ = $(LIB_SRC:.c=.o)
 HDR     = $(wildcard include/*.h)
 

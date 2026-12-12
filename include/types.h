@@ -32,4 +32,11 @@ typedef struct OFCs2
     double X2Z;
 } OFCs2;
 
+typedef enum
+{
+    PERPENDICULAR,
+    PARALLEL,
+    ANGLE
+} LineStatus;
+
 #endif
