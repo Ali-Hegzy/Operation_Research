@@ -1,9 +1,8 @@
 #include <stdio.h>
 #include "../include/gui.h"
 #include "../include/types.h"
-
-static const int Height = 500;
-static const int Width = 500;
+#define HEIGHT 500
+#define WIDTH 500
 
 int Graph(double x1, double y1, double x2, double y2)
 {
@@ -13,7 +12,7 @@ int Graph(double x1, double y1, double x2, double y2)
         return 1;
     }
 
-    SDL_Window *win = SDL_CreateWindow("Operation Research", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, Width, Height, 0);
+    SDL_Window *win = SDL_CreateWindow("Operation Research", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH, HEIGHT, 0);
     if (!win)
     {
         printf("Create Window: %s\n", SDL_GetError());
@@ -30,27 +29,32 @@ int Graph(double x1, double y1, double x2, double y2)
         return 1;
     }
 
+    int OriginX = WIDTH / 2;
+    int OriginY = HEIGHT / 2;
     double m = 0;
-    double y = 0;
-    double x = 0;
+    double b = 0;
+    double yLeft = 0;
+    double yRight = 0;
+    double XIntercept = 0;
     LineStatus status = ANGLE;
     if (x1 == x2)
     {
-        x = x1;
-        y = y1;
+        XIntercept = x1;
+        yLeft = yRight = y1;
         status = PERPENDICULAR;
     }
     else if (y1 == y2)
     {
-        x = x1;
-        y = y1;
+        XIntercept = x1;
+        yLeft = yRight = y1;
         status = PARALLEL;
     }
     else
     {
         m = (y2 - y1) / (x2 - x1);
-        y = y1 - (m * x1);
-        x = x1 - (y1 / m);
+        b = y1 - (m * x1);
+        yLeft = (m * -OriginX) + b;
+        yRight = (m * OriginX) + b;
     }
 
     int running = 1;
@@ -63,47 +67,26 @@ int Graph(double x1, double y1, double x2, double y2)
                 running = 0;
         }
 
-        SDL_SetRenderDrawColor(ren, 0, 0, 0, 0);
+        SDL_SetRenderDrawColor(ren, 30, 30, 40, 255);
         SDL_RenderClear(ren);
 
-        SDL_SetRenderDrawColor(ren, 255, 255, 255, 0);
-        SDL_RenderDrawLine(ren, 0, (int)(Height / 2), Width, (int)(Height / 2)); // X Axis
-        SDL_RenderDrawLine(ren, (int)(Width / 2), 0, (int)(Width / 2), Height);  // Y Axis
+        SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
+        SDL_RenderDrawLine(ren, 0, (int)(HEIGHT / 2), WIDTH, (int)(HEIGHT / 2)); // X Axis
+        SDL_RenderDrawLine(ren, (int)(WIDTH / 2), 0, (int)(WIDTH / 2), HEIGHT);  // Y Axis
 
-        SDL_SetRenderDrawColor(ren, 0, 0, 255, 0);
+        SDL_SetRenderDrawColor(ren, 0, 0, 255, 255);
 
         if (status == PERPENDICULAR)
         {
-            if (x > 0)
-            {
-                SDL_RenderDrawLine(ren, Width - x, 0, Width - x, Height);
-            }
-            else
-            {
-                SDL_RenderDrawLine(ren, -x, 0, -x, Height);
-            }
+            SDL_RenderDrawLine(ren, OriginX + XIntercept, 0, OriginX + XIntercept, HEIGHT);
         }
         else if (status == PARALLEL)
         {
-            if (y > 0)
-            {
-                SDL_RenderDrawLine(ren, 0, y, Width, y);
-            }
-            else
-            {
-                SDL_RenderDrawLine(ren, 0, Height - y, Width, Height - y);
-            }
+            SDL_RenderDrawLine(ren, 0, OriginY - yLeft, WIDTH, OriginY - yRight);
         }
         else
         {
-            if (m > 0)
-            {
-                SDL_RenderDrawLine(ren, 0, Height - y, Width - x, 0);
-            }
-            else
-            {
-                SDL_RenderDrawLine(ren, Width, Height - y, x, 0);
-            }
+            SDL_RenderDrawLine(ren, 0, OriginY - yLeft, 2 * OriginX, OriginY - yRight);
         }
 
         SDL_RenderPresent(ren);
