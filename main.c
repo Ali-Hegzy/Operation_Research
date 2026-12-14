@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
     //     printf("Unbounded\n");
     // }
 
-    Graph(10, 50, 50, 30);
+    Graph(1, 2, 5, 3);
 
     return 0;
 }
