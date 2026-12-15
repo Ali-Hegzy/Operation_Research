@@ -89,3 +89,51 @@ int isUnbounded(const Constraint2 *cons, OFCs2 OFCs, int length)
     }
     return 0;
 }
+
+void get2points(PointXY *points, const Constraint2 *constraint, int length)
+{
+    for (int i = 0; i < length; i++)
+    {
+        double x = 0;
+        double y = 0;
+
+        if (constraint[i].a == 0 && constraint[i].b == 0)
+        {
+            points[i * 2].x = points[i * 2].y = 0;
+            points[i * 2 + 1].x = points[i * 2 + 1].y = 0;
+            continue;
+        }
+        if (constraint[i].a == 0)
+        {
+            y = (double)constraint[i].c / constraint[i].b;
+
+            points[i * 2].x = 1; // dummy value
+            points[i * 2].y = y;
+
+            points[i * 2 + 1].x = 0;
+            points[i * 2 + 1].y = y; 
+
+            continue;
+        }
+        if (constraint[i].b == 0)
+        {
+            x = (double)constraint[i].c / constraint[i].a;
+
+            points[i * 2].x = x;
+            points[i * 2].y = 0;
+
+            points[i * 2 + 1].x = x;
+            points[i * 2 + 1].y = 0;
+
+            continue;
+        }
+        x = (double)constraint[i].c / constraint[i].a;
+        y = (double)constraint[i].c / constraint[i].b;
+
+        points[i * 2].x = 0;
+        points[i * 2].y = y;
+
+        points[i * 2 + 1].x = x;
+        points[i * 2 + 1].y = 0;
+    }
+}

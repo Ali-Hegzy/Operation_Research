@@ -2,13 +2,61 @@
 #include <math.h>
 #include "../include/gui.h"
 #include "../include/gui_utils.h"
+#include "../include/math_utils.h"
 #include "../include/types.h"
 #define HEIGHT 500
 #define WIDTH 500
 
-int Graph(double x1, double y1, double x2, double y2)
+void linesStaging(Line *lines, PointXY *points, int length, int OriginX, double scale)
 {
+    double m = 0;
+    double b = 0;
+    double yLeft = 0;
+    double yRight = 0;
+    double xBottom = 0;
+    double xTop = 0;
+    Line line;
 
+    for (int i = 0; i < length; i++)
+    {
+        double x1 = points[i * 2].x;
+        double y1 = points[i * 2].y;
+        double x2 = points[i * 2 + 1].x;
+        double y2 = points[i * 2 + 1].y;
+        line.status = ANGLE;
+        if (x1 == x2)
+        {
+            xBottom = xTop = x1;
+            yLeft = yRight = y1;
+            line.status = PERPENDICULAR;
+        }
+        else if (y1 == y2)
+        {
+            xBottom = xTop = x1;
+            yLeft = yRight = y1;
+            line.status = PARALLEL;
+        }
+        else
+        {
+            m = (y2 - y1) / (x2 - x1);
+            b = y1 - (m * x1);
+            xBottom = -OriginX / scale;
+            xTop = OriginX / scale;
+            yLeft = (m * xBottom) + b;
+            yRight = (m * xTop) + b;
+        }
+
+        line.xBottom = xBottom;
+        line.xTop = xTop;
+        line.yLeft = yLeft;
+        line.yRight = yRight;
+
+        lines[i] = line;
+    }
+}
+
+int Graph(const Constraint2 *cons, int length)
+{
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
     {
         printf("SDL_Init: %s\n", SDL_GetError());
@@ -32,46 +80,30 @@ int Graph(double x1, double y1, double x2, double y2)
         return 1;
     }
 
+    PointXY points[length * 2];
+    get2points(points, cons, length);
+
+    double biggest = 0;
+    for (int i = 0; i < length * 2; i++)
+    {
+        if (fabs(points[i].x) > biggest)
+        {
+            biggest = fabs(points[i].x);
+        }
+        if (fabs(points[i].y) > biggest)
+        {
+            biggest = fabs(points[i].y);
+        }
+    }
+    if(biggest == 0.0){
+        biggest = 1.0;
+    }
     int OriginX = WIDTH / 2;
     int OriginY = HEIGHT / 2;
-    double m = 0;
-    double b = 0;
-    double yLeft = 0;
-    double yRight = 0;
-    double xBottom = 0;
-    double xTop = 0;
-    double biggest = fabs(x1);
-    if (fabs(y1) > biggest)
-        biggest = fabs(y1);
-    if (fabs(x2) > biggest)
-        biggest = fabs(x2);
-    if (fabs(y2) > biggest)
-        biggest = fabs(y2);
-
     double scale = (OriginX * 0.9) / biggest;
+    Line lines[length];
 
-    LineStatus status = ANGLE;
-    if (x1 == x2)
-    {
-        xBottom = xTop = x1;
-        yLeft = yRight = y1;
-        status = PERPENDICULAR;
-    }
-    else if (y1 == y2)
-    {
-        xBottom = xTop = x1;
-        yLeft = yRight = y1;
-        status = PARALLEL;
-    }
-    else
-    {
-        m = (y2 - y1) / (x2 - x1);
-        b = y1 - (m * x1);
-        xBottom = -OriginX / scale;
-        xTop = OriginX / scale;
-        yLeft = (m * xBottom) + b;
-        yRight = (m * xTop) + b;
-    }
+    linesStaging(lines, points, length, OriginX, scale);
 
     int running = 1;
     while (running)
@@ -134,19 +166,23 @@ int Graph(double x1, double y1, double x2, double y2)
             drawText(ren, buf, OriginX - textWidth(buf, px) - 4, toScreenY(-k * step, OriginY, scale) - (5 * px) / 2, px);
         }
 
-        // Draw the Line.
-        SDL_SetRenderDrawColor(ren, 0, 0, 255, 255);
-        if (status == PERPENDICULAR)
+        // Draw the Lines.
+        SDL_SetRenderDrawColor(ren, 245, 195, 90, 255);
+        for (int i = 0; i < length; i++)
         {
-            SDL_RenderDrawLine(ren, toScreenX(xBottom, OriginX, scale), 0, toScreenX(xTop, OriginX, scale), HEIGHT);
-        }
-        else if (status == PARALLEL)
-        {
-            SDL_RenderDrawLine(ren, 0, toScreenY(yLeft, OriginY, scale), WIDTH, toScreenY(yRight, OriginY, scale));
-        }
-        else
-        {
-            SDL_RenderDrawLine(ren, 0, toScreenY(yLeft, OriginY, scale), WIDTH, toScreenY(yRight, OriginY, scale));
+            Line line = lines[i];
+            if (line.status == PERPENDICULAR)
+            {
+                SDL_RenderDrawLine(ren, toScreenX(line.xBottom, OriginX, scale), 0, toScreenX(line.xTop, OriginX, scale), HEIGHT);
+            }
+            else if (line.status == PARALLEL)
+            {
+                SDL_RenderDrawLine(ren, 0, toScreenY(line.yLeft, OriginY, scale), WIDTH, toScreenY(line.yRight, OriginY, scale));
+            }
+            else
+            {
+                SDL_RenderDrawLine(ren, 0, toScreenY(line.yLeft, OriginY, scale), WIDTH, toScreenY(line.yRight, OriginY, scale));
+            }
         }
 
         SDL_RenderPresent(ren);

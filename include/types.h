@@ -39,4 +39,19 @@ typedef enum
     ANGLE
 } LineStatus;
 
+typedef struct PointXY
+{
+    double x;
+    double y;
+} PointXY;
+
+typedef struct Line
+{
+    double xTop;
+    double xBottom;
+    double yLeft;
+    double yRight;
+    LineStatus status;
+} Line;
+
 #endif
