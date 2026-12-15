@@ -7,55 +7,7 @@
 #define HEIGHT 500
 #define WIDTH 500
 
-void linesStaging(Line *lines, PointXY *points, int length, int OriginX, double scale)
-{
-    double m = 0;
-    double b = 0;
-    double yLeft = 0;
-    double yRight = 0;
-    double xBottom = 0;
-    double xTop = 0;
-    Line line;
-
-    for (int i = 0; i < length; i++)
-    {
-        double x1 = points[i * 2].x;
-        double y1 = points[i * 2].y;
-        double x2 = points[i * 2 + 1].x;
-        double y2 = points[i * 2 + 1].y;
-        line.status = ANGLE;
-        if (x1 == x2)
-        {
-            xBottom = xTop = x1;
-            yLeft = yRight = y1;
-            line.status = PERPENDICULAR;
-        }
-        else if (y1 == y2)
-        {
-            xBottom = xTop = x1;
-            yLeft = yRight = y1;
-            line.status = PARALLEL;
-        }
-        else
-        {
-            m = (y2 - y1) / (x2 - x1);
-            b = y1 - (m * x1);
-            xBottom = -OriginX / scale;
-            xTop = OriginX / scale;
-            yLeft = (m * xBottom) + b;
-            yRight = (m * xTop) + b;
-        }
-
-        line.xBottom = xBottom;
-        line.xTop = xTop;
-        line.yLeft = yLeft;
-        line.yRight = yRight;
-
-        lines[i] = line;
-    }
-}
-
-int Graph(const Constraint2 *cons, int length)
+int Graph(const Constraint2 *cons, int length, LPResult result)
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
     {
@@ -183,6 +135,14 @@ int Graph(const Constraint2 *cons, int length)
             {
                 SDL_RenderDrawLine(ren, 0, toScreenY(line.yLeft, OriginY, scale), WIDTH, toScreenY(line.yRight, OriginY, scale));
             }
+        }
+
+        // Draw the optimal point if found
+        if(result.status == LP_OPTIMAL){
+            int w = 10;
+            int h = 10;
+            SDL_Rect box = {toScreenX(result.x1, OriginX, scale) - (double)(w / 2), toScreenY(result.x2, OriginY, scale) - (double)(h / 2), 10, 10};
+            SDL_RenderFillRect(ren, &box);
         }
 
         SDL_RenderPresent(ren);

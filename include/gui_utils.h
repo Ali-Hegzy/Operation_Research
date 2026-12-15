@@ -2,6 +2,7 @@
 #define GUI_UTILS
 #include <string.h>
 #include "SDL2/SDL.h"
+#include "types.h"
 
 int glyphIndex(char c);
 
@@ -16,5 +17,7 @@ void formatNum(char *buf, size_t n, double v, double step);
 int toScreenX(double x, int OriginX, double scale);
 
 int toScreenY(double y, int OriginY, double scale);
+
+void linesStaging(Line *lines, PointXY *points, int length, int OriginX, double scale);
 
 #endif

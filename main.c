@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
     OFCs2 OFCs = {3, 6};
     int length = sizeof(cons) / sizeof(Constraint2);
 
-    LPResult result = LP(cons, OFCs, length, 1);
+    LPResult result = LP(cons, OFCs, length, 0);
 
     if (result.status == LP_OPTIMAL)
     {
@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
         printf("Unbounded\n");
     }
 
-    Graph(cons, length);
+    Graph(cons, length, result);
 
     return 0;
 }
